@@ -1,4 +1,4 @@
-name: Build AetherX PDF Reader v3.2 Final APK
+name: Build AetherX PDF Reader v3.3.0 APK
 
 on:
   push:
@@ -38,7 +38,7 @@ jobs:
           npx cap sync android
 
       - name: Patch Native Security, Print-to-PDF, Splash & Streaming Engine
-        run: node scripts/prepare-assets.js --patch-android
+        run: node prepare-assets.js --patch-android
 
       - name: Apply Custom AetherX Icons & Overwrite Default Capacitor Splash PNGs
         run: |
@@ -147,12 +147,12 @@ jobs:
       - name: Prepare Signed APK for download
         run: |
           mkdir -p release
-          cp android/app/build/outputs/apk/release/app-release.apk release/AetherX-PDF-Reader-v3.2-Final.apk
-          ls -lh release/AetherX-PDF-Reader-v3.2-Final.apk
+          cp android/app/build/outputs/apk/release/app-release.apk release/AetherX-PDF-Reader-v3.3.0.apk
+          ls -lh release/AetherX-PDF-Reader-v3.3.0.apk
 
-      - name: Upload AetherX v3.2 Final APK Artifact
+      - name: Upload AetherX v3.3.0 APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AetherX-PDF-Reader-v3.2-Final-APK
-          path: release/AetherX-PDF-Reader-v3.2-Final.apk
+          name: AetherX-PDF-Reader-v3.3.0-APK
+          path: release/AetherX-PDF-Reader-v3.3.0.apk
           retention-days: 30
