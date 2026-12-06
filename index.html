@@ -347,12 +347,17 @@
     .fs-doc-box.night-invert { background: #111827; color: #e2e8f0; }
     .fs-sandbox-frame { width: 100%; max-width: 860px; height: calc(100vh - 135px); border: none; border-radius: 16px; background: #ffffff; display: none; margin: 0 auto; }
 
-    .side-fab-wrap { position: absolute; right: 10px; bottom: 72px; z-index: 240; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-    .side-fab { width: 44px; height: 44px; border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.28); background: linear-gradient(135deg, rgba(14, 165, 233, 0.82), rgba(99, 102, 241, 0.82)); color: #ffffff; display: grid; place-items: center; box-shadow: 0 10px 26px rgba(14, 165, 233, 0.36); cursor: pointer; opacity: 0.88; }
+    .side-fab-wrap { position: absolute; right: 10px; bottom: 68px; z-index: 240; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: calc(100vw - 20px); max-height: calc(100vh - 135px); }
+    .side-fab { width: 44px; height: 44px; border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.28); background: linear-gradient(135deg, rgba(14, 165, 233, 0.82), rgba(99, 102, 241, 0.82)); color: #ffffff; display: grid; place-items: center; box-shadow: 0 10px 26px rgba(14, 165, 233, 0.36); cursor: pointer; opacity: 0.9; flex-shrink: 0; }
     .side-fab:active { transform: scale(0.92); opacity: 1; }
 
-    .side-dock { display: none; flex-direction: column; gap: 9px; padding: 12px 10px; border-radius: 22px; background: rgba(11, 18, 34, 0.92); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6); width: 178px; animation: dockPop 0.18s ease; color: #f8fafc; }
+    .side-dock { display: none; flex-direction: column; gap: 7px; padding: 10px; border-radius: 20px; background: rgba(11, 18, 34, 0.95); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.68); width: 184px; max-width: calc(100vw - 24px); max-height: calc(100vh - 196px); overflow-y: auto; overscroll-behavior: contain; animation: dockPop 0.18s ease; color: #f8fafc; }
     .side-dock.open { display: flex; }
+    @media (max-height: 520px) {
+      .side-fab-wrap { bottom: 58px; max-height: calc(100vh - 112px); }
+      .side-dock { width: 210px; max-height: calc(100vh - 165px); padding: 8px; gap: 5px; }
+      .dock-item { height: 34px; }
+    }
     @keyframes dockPop { from { opacity: 0; transform: translateY(10px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
     .dock-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
@@ -461,16 +466,28 @@
     }
     @keyframes axLoadSweep { 0% { left: -45%; } 100% { left: 105%; } }
 
-    /* ==================== v3.2 SMOOTH SCROLL & PAGE TRANSITIONS ==================== */
+    /* ==================== v3.3 SMOOTH SCROLL & CARD ANIMATIONS ==================== */
     html { scroll-behavior: smooth; }
+    .glass-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
     .file-row {
-      opacity: 0; transform: translate3d(0, 22px, 0) scale(0.975);
-      transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity: 0; transform: translate3d(0, 20px, 0) scale(0.978);
+      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
                   background 0.16s ease, border-color 0.18s ease;
       will-change: transform, opacity;
     }
     .file-row.in-view { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    .recent-page-modal {
+      position: fixed; inset: 0; z-index: 260;
+      background: var(--bg-base);
+      display: none; flex-direction: column;
+      padding: calc(12px + var(--safe-top)) 14px calc(24px + var(--safe-bottom));
+      overflow-y: auto; -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
+      animation: viewIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .recent-page-modal.open { display: block; }
     .file-row.in-view:active { transform: translate3d(0, 0, 0) scale(0.975); background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.36); }
 
     @keyframes pageFlipNext {
@@ -763,7 +780,10 @@
               <svg class="ic" style="color:var(--gold);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               <span>রিসেন্টলি খোলা বই ও ফাইল</span>
             </h2>
-            <button class="btn btn-sm" id="clearRecentBtn" type="button">সব মুছুন</button>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button class="btn btn-primary btn-sm" id="openRecentPageBtn" type="button">রিসেন্ট ট্যাব →</button>
+              <button class="btn btn-sm" id="clearRecentBtn" type="button">সব মুছুন</button>
+            </div>
           </div>
           <div id="recentBooksList" class="file-list">
             <div style="grid-column:1/-1; text-align:center; padding:14px; color:var(--text-muted); font-size:12.5px;">
@@ -1225,6 +1245,25 @@
         <button class="btn btn-sm" id="deleteFileCancelBtn" data-i18n="btn_cancel">বাতিল</button>
         <button class="btn btn-danger btn-sm" id="deleteFileConfirmBtn" data-i18n="btn_delete_confirm">হ্যাঁ, ডিলিট করুন</button>
       </div>
+    </div>
+  </div>
+
+    <!-- ==================== DEDICATED RECENT BOOKS PAGE ==================== -->
+  <div id="recentBooksPage" class="recent-page-modal">
+    <div style="max-width:960px; margin:0 auto;">
+      <div class="glass-card" style="position:sticky; top:0; z-index:10; backdrop-filter:blur(14px);">
+        <div class="section-head" style="margin-bottom:0;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button class="btn btn-sm" id="closeRecentPageBtn" type="button">← ফিরে যান</button>
+            <h2 class="section-title" style="margin:0;">সব রিসেন্ট বই ও ফাইল</h2>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="badge" id="recentPageCountBadge">0টি</span>
+            <button class="btn btn-danger btn-sm" id="clearAllRecentPageBtn" type="button">সব মুছুন</button>
+          </div>
+        </div>
+      </div>
+      <div id="recentPageList" class="file-list"></div>
     </div>
   </div>
 
@@ -2192,6 +2231,9 @@
     }
 
     async function closeFsOverlay() {
+      if (pdfDoc && currentPage) {
+        updateRecentReadingProgress(currentPage, pdfDoc.numPages);
+      }
       await destroyCurrentPdfResources();
       $('fsOverlay').classList.remove('open'); $('sideDock').classList.remove('open');
       $('fsSandboxFrame').style.display = 'none'; $('fsSandboxFrame').srcdoc = '';
@@ -2270,7 +2312,13 @@
       $('fsFitToggleBtn').style.display = 'grid'; $('fsSoundBtn').style.display = 'grid'; pdfPageBox.style.display = 'block';
       $('sideFabWrap').style.display = 'flex'; $('fsBottomHud').style.display = 'flex';
 
-      currentDocId = docId; currentDocMeta = meta; currentPage = 1; fitMode = 'width'; setActiveTool('read');
+      currentDocId = docId; currentDocMeta = meta; fitMode = 'width'; setActiveTool('read');
+      const savedRecent = findRecentBookEntry({ path: meta && meta.path, name, size: meta && meta.size });
+      let resumePage = 1;
+      if (savedRecent && savedRecent.lastPage && Number(savedRecent.lastPage) >= 1 && Number(savedRecent.lastPage) <= pdfDoc.numPages) {
+        resumePage = parseInt(savedRecent.lastPage, 10);
+      }
+      currentPage = resumePage;
       const [savedAnn, savedNotes] = await Promise.all([
         dbGet('annotations', docId).catch(() => null),
         dbGet('notes', docId).catch(() => null)
@@ -2279,8 +2327,10 @@
       pageUndoHistory = {}; hideQuickSavePill();
       pageNotesCache = (savedNotes && savedNotes.notesByPage) ? savedNotes.notesByPage : {};
 
-      $('pageSlider').max = pdfDoc.numPages; $('pageSlider').value = 1;
+      $('pageSlider').max = pdfDoc.numPages; $('pageSlider').value = currentPage;
+      updateRecentReadingProgress(currentPage, pdfDoc.numPages);
       await loadPdfPage(currentPage, false);
+      if (resumePage > 1) showToast(`পৃষ্ঠা ${resumePage} / ${pdfDoc.numPages} থেকে শুরু হয়েছে`);
       hideAxLoader();
       return true;
     }
@@ -2398,9 +2448,9 @@
       pdfPageBox.classList.add(dir === 'prev' ? 'flip-prev' : 'flip-next');
       playPageTurnSound();
     }
-    $('prevPageBtn').addEventListener('click', () => { if (pdfDoc && currentPage > 1) { currentPage--; triggerPageFlip('prev'); loadPdfPage(currentPage, false); } });
-    $('nextPageBtn').addEventListener('click', () => { if (pdfDoc && currentPage < pdfDoc.numPages) { currentPage++; triggerPageFlip('next'); loadPdfPage(currentPage, false); } });
-    $('pageSlider').addEventListener('change', (e) => { const p = parseInt(e.target.value, 10); if (pdfDoc && p >= 1 && p <= pdfDoc.numPages && p !== currentPage) { const dir = p > currentPage ? 'next' : 'prev'; currentPage = p; triggerPageFlip(dir); loadPdfPage(currentPage, false); } });
+    $('prevPageBtn').addEventListener('click', () => { if (pdfDoc && currentPage > 1) { currentPage--; updateRecentReadingProgress(currentPage, pdfDoc.numPages); triggerPageFlip('prev'); loadPdfPage(currentPage, false); } });
+    $('nextPageBtn').addEventListener('click', () => { if (pdfDoc && currentPage < pdfDoc.numPages) { currentPage++; updateRecentReadingProgress(currentPage, pdfDoc.numPages); triggerPageFlip('next'); loadPdfPage(currentPage, false); } });
+    $('pageSlider').addEventListener('change', (e) => { const p = parseInt(e.target.value, 10); if (pdfDoc && p >= 1 && p <= pdfDoc.numPages && p !== currentPage) { const dir = p > currentPage ? 'next' : 'prev'; currentPage = p; updateRecentReadingProgress(currentPage, pdfDoc.numPages); triggerPageFlip(dir); loadPdfPage(currentPage, false); } });
     $('fsNightBtn').addEventListener('click', () => { pdfPageBox.classList.toggle('night-invert'); $('fsDocBox').classList.toggle('night-invert'); $('fsNightBtn').classList.toggle('active'); });
     $('fsEditDocBtn').addEventListener('click', () => {
       $('editorPaper').innerHTML = sanitizeHtml($('fsDocBox').innerHTML); normalizeEditablePaper();
@@ -3494,38 +3544,77 @@
       }
     }
 
+    function buildRecentId(entry) {
+      return (entry && entry.path) ? entry.path : `${(entry && entry.name) || ''}__${(entry && entry.size) || 0}`;
+    }
+
+    function findRecentBookEntry(entry) {
+      if (!entry) return null;
+      const targetId = buildRecentId(entry);
+      return getRecentBooks().find(x => x.id === targetId || (entry.name && x.name === entry.name)) || null;
+    }
+
     function recordRecentBook(entry) {
       if (!entry || !entry.name) return;
       const now = Date.now();
       const ext = (entry.ext || entry.name.split('.').pop() || 'file').toLowerCase();
+      const id = buildRecentId(entry);
+      const prev = getRecentBooks().find(x => x.id === id || x.name === entry.name);
       const item = {
-        id: entry.path || `${entry.name}__${entry.size || 0}`,
+        id,
         name: entry.name,
-        path: entry.path || '',
+        path: entry.path || (prev && prev.path) || '',
         ext,
-        size: entry.size || 0,
-        folder: entry.folder || (ext === 'epub' ? 'EPUB Book' : 'Storage'),
+        size: entry.size || (prev && prev.size) || 0,
+        folder: entry.folder || (prev && prev.folder) || (ext === 'epub' ? 'EPUB Book' : 'Storage'),
+        lastPage: entry.lastPage || (prev && prev.lastPage) || 1,
+        totalPages: entry.totalPages || (prev && prev.totalPages) || 0,
         openedAt: now
       };
-      const current = getRecentBooks().filter(x => x.id !== item.id);
+      const current = getRecentBooks().filter(x => x.id !== item.id && x.name !== item.name);
       current.unshift(item);
-      localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(current.slice(0, 30)));
+      localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(current.slice(0, 50)));
       renderRecentBooks();
     }
 
-    function renderRecentBooks() {
-      const listEl = $('recentBooksList');
-      if (!listEl) return;
-      const items = getRecentBooks();
+    function updateRecentReadingProgress(pageNum, totalPages) {
+      if (!currentDocMeta || !currentDocMeta.name) return;
+      const id = buildRecentId(currentDocMeta);
+      const current = getRecentBooks();
+      const idx = current.findIndex(x => x.id === id || x.name === currentDocMeta.name);
+      if (idx >= 0) {
+        current[idx].lastPage = pageNum || 1;
+        if (totalPages) current[idx].totalPages = totalPages;
+        current[idx].openedAt = Date.now();
+        localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(current));
+        renderRecentBooks();
+      }
+    }
+
+    function removeRecentBookAt(idx) {
+      const current = getRecentBooks();
+      if (idx < 0 || idx >= current.length) return;
+      const removed = current[idx];
+      current.splice(idx, 1);
+      localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(current));
+      renderRecentBooks();
+      showToast(`রিসেন্ট থেকে সরানো হয়েছে: ${removed.name}`);
+    }
+
+    function renderRecentItemsInto(container, items, includeRemove = true) {
+      if (!container) return;
       if (!items.length) {
-        listEl.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:14px; color:var(--text-muted); font-size:12.5px;">
+        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:18px; color:var(--text-muted); font-size:12.5px;">
           এখনো কোনো বই বা ফাইল খোলা হয়নি।
         </div>`;
         return;
       }
 
-      listEl.innerHTML = items.map((item, idx) => {
+      container.innerHTML = items.map((item, idx) => {
         const badgeCls = item.ext === 'pdf' ? 'pdf' : ((item.ext === 'docx' || item.ext === 'doc') ? 'docx' : (item.ext === 'txt' ? 'txt' : 'other'));
+        const pageProg = (item.ext === 'pdf' && item.totalPages)
+          ? `<span>•</span><span style="color:var(--success); font-weight:600;">পৃষ্ঠা ${item.lastPage || 1} / ${item.totalPages}</span>`
+          : ((item.lastPage && item.lastPage > 1) ? `<span>•</span><span style="color:var(--success); font-weight:600;">পৃষ্ঠা ${item.lastPage}</span>` : '');
         return `
           <div class="file-row in-view" data-recent-idx="${idx}">
             <div class="file-badge ${badgeCls}">${escapeHtml(item.ext.toUpperCase())}</div>
@@ -3535,22 +3624,64 @@
                 <span class="recent-time-pill">${escapeHtml(formatDateTimeBn(item.openedAt))}</span>
                 <span>•</span>
                 <span>${formatBytes(item.size)}</span>
+                ${pageProg}
               </div>
             </div>
+            ${includeRemove ? `<button class="file-del-btn" data-rm-recent="${idx}" type="button" title="রিসেন্ট থেকে সরান">
+              <svg class="ic ic-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>` : ''}
           </div>`;
       }).join('');
 
-      listEl.querySelectorAll('[data-recent-idx]').forEach(row => {
+      container.querySelectorAll('[data-recent-idx]').forEach(row => {
         row.addEventListener('click', () => {
           const idx = parseInt(row.dataset.recentIdx, 10);
           const target = getRecentBooks()[idx];
           if (!target) return;
+          if ($('recentBooksPage')) $('recentBooksPage').classList.remove('open');
           if (target.path && window.GlassNative) {
             openDeviceFile(target);
           } else {
             showToast('এই ফাইলটি আবার খুলতে "ফাইল বাছুন" চাপুন');
           }
         });
+      });
+
+      container.querySelectorAll('[data-rm-recent]').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          removeRecentBookAt(parseInt(btn.dataset.rmRecent, 10));
+        });
+      });
+    }
+
+    function renderRecentBooks() {
+      const items = getRecentBooks();
+      renderRecentItemsInto($('recentBooksList'), items.slice(0, 6), true);
+      if ($('recentPageCountBadge')) $('recentPageCountBadge').textContent = items.length + 'টি';
+      if ($('recentBooksPage') && $('recentBooksPage').classList.contains('open')) {
+        renderRecentItemsInto($('recentPageList'), items, true);
+      }
+    }
+
+    if ($('openRecentPageBtn')) {
+      $('openRecentPageBtn').addEventListener('click', () => {
+        renderRecentItemsInto($('recentPageList'), getRecentBooks(), true);
+        if ($('recentPageCountBadge')) $('recentPageCountBadge').textContent = getRecentBooks().length + 'টি';
+        $('recentBooksPage').classList.add('open');
+        $('recentBooksPage').scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    if ($('closeRecentPageBtn')) {
+      $('closeRecentPageBtn').addEventListener('click', () => {
+        $('recentBooksPage').classList.remove('open');
+      });
+    }
+    if ($('clearAllRecentPageBtn')) {
+      $('clearAllRecentPageBtn').addEventListener('click', () => {
+        localStorage.removeItem(RECENT_STORAGE_KEY);
+        renderRecentBooks();
+        showToast('সব রিসেন্ট বই মুছে ফেলা হয়েছে');
       });
     }
 
