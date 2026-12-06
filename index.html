@@ -547,6 +547,65 @@
     }
     .file-del-btn:active { transform: scale(0.88); background: rgba(244, 63, 94, 0.28); }
 
+  
+    /* Eye Care Warm Comfort Filter */
+    html[data-eyecare="on"] #fsViewport,
+    html[data-eyecare="on"] .view.active .glass-card {
+      filter: sepia(0.28) contrast(0.95) brightness(0.94);
+      transition: filter 0.2s ease;
+    }
+
+    /* Text Selection & Copy Support */
+    #fsDocBox,
+    #epubReaderBox,
+    #epubReaderBox * {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    /* EPUB Reader Layout */
+    #epubReaderBox {
+      display: none;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 18px 16px 90px;
+      background: #fdfbf7;
+      color: #1e293b;
+      border-radius: 16px;
+      line-height: 1.85;
+      font-size: 16px;
+      word-wrap: break-word;
+      overflow-y: auto;
+      max-height: calc(100vh - 110px);
+    }
+    html[data-theme="dark"] #epubReaderBox {
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    #epubReaderBox img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+      margin: 12px auto;
+    }
+    .epub-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--glass-border-soft);
+      flex-wrap: wrap;
+    }
+    .recent-time-pill {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
   </style>
 </head>
 <body>
@@ -685,6 +744,9 @@
         <button class="icon-btn" id="themeToggle" title="থিম বদলান">
           <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         </button>
+        <button class="icon-btn" id="eyeCareToggle" title="Eye Care Mode" type="button">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
       </div>
     </header>
 
@@ -695,6 +757,21 @@
 
       <!-- ==================== TAB 1: AUTO LIBRARY ==================== -->
       <section id="view-reader" class="view active">
+        <div class="glass-card" id="recentBooksCard">
+          <div class="section-head">
+            <h2 class="section-title">
+              <svg class="ic" style="color:var(--gold);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>রিসেন্টলি খোলা বই ও ফাইল</span>
+            </h2>
+            <button class="btn btn-sm" id="clearRecentBtn" type="button">সব মুছুন</button>
+          </div>
+          <div id="recentBooksList" class="file-list">
+            <div style="grid-column:1/-1; text-align:center; padding:14px; color:var(--text-muted); font-size:12.5px;">
+              এখনো কোনো বই বা ফাইল খোলা হয়নি।
+            </div>
+          </div>
+        </div>
+
         <div class="glass-card">
           <div class="section-head">
             <h2 class="section-title">
@@ -705,7 +782,7 @@
               <svg class="ic ic-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               <span data-i18n="pick_file">ফাইল বাছুন</span>
             </label>
-            <input type="file" id="readerFileInput" accept=".pdf,.docx,.doc,.rtf,.txt,.md,.html,.htm,.csv,image/*" />
+            <input type="file" id="readerFileInput" accept=".pdf,.epub,.docx,.doc,.rtf,.txt,.md,.html,.htm,.csv,image/*" />
           </div>
 
           <div id="scanProgressStrip" class="status-strip">
@@ -991,6 +1068,9 @@
       <button class="hud-btn" id="fsSoundBtn" style="display:none;" title="Page Turn Sound">
         <svg class="ic ic-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
       </button>
+      <button class="hud-btn" id="fsCopyTextBtn" title="টেক্সট কপি করুন" type="button">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
       <button class="hud-btn" id="fsNightBtn" title="Night Mode">
         <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
@@ -1152,6 +1232,7 @@
 
   <!-- 100% STRICT OFFLINE LOCAL VENDOR LIBRARIES -->
   <script src="./vendor/pdf.min.js"></script>
+  <script src="./vendor/jszip.min.js"></script>
   <script src="./vendor/mammoth.browser.min.js"></script>
   <script src="./vendor/pdf-lib.min.js"></script>
   <script src="./vendor/jspdf.umd.min.js"></script>
@@ -1980,7 +2061,7 @@
           if (b64) buffer = base64ToUint8Array(b64).buffer;
         }
         if (!buffer) { hideAxLoader(); showToast('ফাইলটি পড়া যায়নি (সাইজ ৫৫ MB-এর বেশি অথবা অনুমতি নেই)'); return; }
-        await openNonPdfBuffer(buffer, name, ext);
+        await openNonPdfBuffer(buffer, name, ext, { path, name, ext, size, modified });
         hideAxLoader();
       } catch (err) {
         hideAxLoader();
@@ -1996,6 +2077,7 @@
       try {
         if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) {
           const url = URL.createObjectURL(file);
+          recordRecentBook({ name: file.name, ext, size: file.size, folder: 'Image' });
           openFsHtml(`<img src="${url}" style="max-width:100%;border-radius:10px;display:block;margin:auto;"/>`, file.name, false);
         } else if (ext === 'pdf') {
           showAxLoader(file.name, t('opening_pdf'));
@@ -2003,12 +2085,23 @@
           const docId = computeDocId({ name: file.name, size: file.size, modified: file.lastModified });
           await openPdfFromSource({ url: blobUrl, disableAutoFetch: true }, file.name, docId, { name: file.name, size: file.size, modified: file.lastModified }, blobUrl, false);
         } else {
-          await openNonPdfBuffer(await file.arrayBuffer(), file.name, ext);
+          await openNonPdfBuffer(await file.arrayBuffer(), file.name, ext, { name: file.name, size: file.size, modified: file.lastModified });
         }
       } catch (err) { recordLocalError('picker_open', err); showToast('ফাইল পড়া যায়নি'); }
     });
 
-    async function openNonPdfBuffer(arrayBuffer, name, ext) {
+    async function openNonPdfBuffer(arrayBuffer, name, ext, meta = null) {
+      recordRecentBook({
+        name,
+        path: (meta && meta.path) || '',
+        ext: ext || (name.split('.').pop() || 'file').toLowerCase(),
+        size: (meta && meta.size) || (arrayBuffer ? arrayBuffer.byteLength : 0),
+        folder: (meta && meta.folder) || ((ext === 'epub') ? 'EPUB Book' : 'Document')
+      });
+      if (ext === 'epub') {
+        await openEpubBuffer(arrayBuffer, name);
+        return;
+      }
       if (ext === 'docx') {
         const res = await window.mammoth.convertToHtml({ arrayBuffer });
         openFsHtml(sanitizeHtml(res.value || '<p>(ফাইলটি খালি)</p>'), name, true);
@@ -2134,6 +2227,15 @@
 
       try {
         pdfDoc = await loadingTask.promise;
+        if (name) {
+          recordRecentBook({
+            name,
+            path: (meta && meta.path) || '',
+            ext: 'pdf',
+            size: (meta && meta.size) || 0,
+            folder: (meta && meta.folder) || 'PDF'
+          });
+        }
       } catch (err) {
         hideAxLoader();
         await destroyCurrentPdfResources();
@@ -3334,6 +3436,306 @@
         showToast(currentLang === 'en' ? 'Delete failed' : 'ফাইল ডিলিটে সমস্যা হয়েছে');
       }
     });
+
+
+    // ==================== EYE CARE MODE ====================
+    function applyEyeCare(enabled) {
+      const state = enabled ? 'on' : 'off';
+      document.documentElement.setAttribute('data-eyecare', state);
+      localStorage.setItem('ax_eyecare', state);
+      if ($('eyeCareToggle')) {
+        $('eyeCareToggle').style.borderColor = enabled ? 'var(--gold)' : '';
+        $('eyeCareToggle').style.color = enabled ? 'var(--gold)' : '';
+      }
+    }
+    applyEyeCare(localStorage.getItem('ax_eyecare') === 'on');
+    if ($('eyeCareToggle')) {
+      $('eyeCareToggle').addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-eyecare') !== 'on';
+        applyEyeCare(next);
+        showToast(next ? 'Eye Care মোড চালু হয়েছে' : 'Eye Care মোড বন্ধ হয়েছে');
+      });
+    }
+
+    // ==================== RECENT BOOKS WITH DATE & TIME ====================
+    const RECENT_STORAGE_KEY = 'ax_recent_books_v1';
+
+    function formatDateTimeBn(ts) {
+      const d = new Date(ts || Date.now());
+      const datePart = d.toLocaleDateString('bn-BD', { day: '2-digit', month: 'short', year: 'numeric' });
+      const timePart = d.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+      return `${datePart} • ${timePart}`;
+    }
+
+    function getRecentBooks() {
+      try {
+        const list = JSON.parse(localStorage.getItem(RECENT_STORAGE_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function recordRecentBook(entry) {
+      if (!entry || !entry.name) return;
+      const now = Date.now();
+      const ext = (entry.ext || entry.name.split('.').pop() || 'file').toLowerCase();
+      const item = {
+        id: entry.path || `${entry.name}__${entry.size || 0}`,
+        name: entry.name,
+        path: entry.path || '',
+        ext,
+        size: entry.size || 0,
+        folder: entry.folder || (ext === 'epub' ? 'EPUB Book' : 'Storage'),
+        openedAt: now
+      };
+      const current = getRecentBooks().filter(x => x.id !== item.id);
+      current.unshift(item);
+      localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(current.slice(0, 30)));
+      renderRecentBooks();
+    }
+
+    function renderRecentBooks() {
+      const listEl = $('recentBooksList');
+      if (!listEl) return;
+      const items = getRecentBooks();
+      if (!items.length) {
+        listEl.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:14px; color:var(--text-muted); font-size:12.5px;">
+          এখনো কোনো বই বা ফাইল খোলা হয়নি।
+        </div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map((item, idx) => {
+        const badgeCls = item.ext === 'pdf' ? 'pdf' : ((item.ext === 'docx' || item.ext === 'doc') ? 'docx' : (item.ext === 'txt' ? 'txt' : 'other'));
+        return `
+          <div class="file-row in-view" data-recent-idx="${idx}">
+            <div class="file-badge ${badgeCls}">${escapeHtml(item.ext.toUpperCase())}</div>
+            <div class="file-meta">
+              <div class="file-name">${escapeHtml(item.name)}</div>
+              <div class="file-sub">
+                <span class="recent-time-pill">${escapeHtml(formatDateTimeBn(item.openedAt))}</span>
+                <span>•</span>
+                <span>${formatBytes(item.size)}</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      listEl.querySelectorAll('[data-recent-idx]').forEach(row => {
+        row.addEventListener('click', () => {
+          const idx = parseInt(row.dataset.recentIdx, 10);
+          const target = getRecentBooks()[idx];
+          if (!target) return;
+          if (target.path && window.GlassNative) {
+            openDeviceFile(target);
+          } else {
+            showToast('এই ফাইলটি আবার খুলতে "ফাইল বাছুন" চাপুন');
+          }
+        });
+      });
+    }
+
+    if ($('clearRecentBtn')) {
+      $('clearRecentBtn').addEventListener('click', () => {
+        localStorage.removeItem(RECENT_STORAGE_KEY);
+        renderRecentBooks();
+        showToast('রিসেন্ট তালিকা মুছে ফেলা হয়েছে');
+      });
+    }
+    renderRecentBooks();
+
+    // ==================== COPY SELECTED / READER TEXT ====================
+    async function copyTextToClipboard(text) {
+      const clean = String(text || '').trim();
+      if (!clean) return false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(clean);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = clean;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return !!ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    if ($('fsCopyTextBtn')) {
+      $('fsCopyTextBtn').addEventListener('click', async () => {
+        let selText = '';
+        try {
+          selText = (window.getSelection && window.getSelection().toString()) || '';
+        } catch (e) {}
+
+        if (!selText.trim()) {
+          const epubBody = $('epubReaderBody');
+          const docBox = $('fsDocBox');
+          if (epubBody && epubBody.offsetParent !== null) {
+            selText = epubBody.innerText || '';
+          } else if (docBox && docBox.style.display !== 'none') {
+            selText = docBox.innerText || '';
+          }
+        }
+
+        const copied = await copyTextToClipboard(selText);
+        if (copied) {
+          showToast('টেক্সট ক্লিপবোর্ডে কপি হয়েছে ✓');
+        } else {
+          showToast('কপি করার মতো টেক্সট পাওয়া যায়নি');
+        }
+      });
+    }
+
+    // ==================== OFFLINE EPUB READER ENGINE (JSZip) ====================
+    let epubChapters = [];
+    let epubChapterIndex = 0;
+
+    function resolveZipPath(baseFilePath, relHref) {
+      if (!relHref) return '';
+      const cleanHref = relHref.split('#')[0].split('?')[0];
+      if (!cleanHref) return '';
+      const baseDir = baseFilePath.includes('/') ? baseFilePath.slice(0, baseFilePath.lastIndexOf('/') + 1) : '';
+      const parts = (baseDir + cleanHref).split('/');
+      const stack = [];
+      for (const part of parts) {
+        if (!part || part === '.') continue;
+        if (part === '..') stack.pop();
+        else stack.push(part);
+      }
+      return stack.join('/');
+    }
+
+    function getMimeFromPath(p) {
+      const low = (p || '').toLowerCase();
+      if (low.endsWith('.jpg') || low.endsWith('.jpeg')) return 'image/jpeg';
+      if (low.endsWith('.png')) return 'image/png';
+      if (low.endsWith('.webp')) return 'image/webp';
+      if (low.endsWith('.gif')) return 'image/gif';
+      if (low.endsWith('.svg')) return 'image/svg+xml';
+      return 'application/octet-stream';
+    }
+
+    async function openEpubBuffer(arrayBuffer, title) {
+      if (!window.JSZip) {
+        showToast('অফলাইন JSZip লাইব্রেরি লোড হয়নি');
+        return;
+      }
+      const zip = await window.JSZip.loadAsync(arrayBuffer);
+      const containerFile = zip.file('META-INF/container.xml');
+      if (!containerFile) {
+        throw new Error('Invalid EPUB: META-INF/container.xml missing');
+      }
+
+      const parser = new DOMParser();
+      const containerXml = parser.parseFromString(await containerFile.async('string'), 'application/xml');
+      const rootfileEl = containerXml.querySelector('rootfile');
+      const opfPath = rootfileEl ? rootfileEl.getAttribute('full-path') : 'content.opf';
+      const opfFile = zip.file(opfPath);
+      if (!opfFile) {
+        throw new Error('Invalid EPUB: OPF manifest not found');
+      }
+
+      const opfXml = parser.parseFromString(await opfFile.async('string'), 'application/xml');
+      const manifestMap = new Map();
+      opfXml.querySelectorAll('manifest > item').forEach(item => {
+        const id = item.getAttribute('id');
+        const href = item.getAttribute('href');
+        if (id && href) {
+          manifestMap.set(id, resolveZipPath(opfPath, href));
+        }
+      });
+
+      const spinePaths = [];
+      opfXml.querySelectorAll('spine > itemref').forEach(ref => {
+        const idref = ref.getAttribute('idref');
+        const fullPath = idref ? manifestMap.get(idref) : '';
+        if (fullPath && zip.file(fullPath)) {
+          spinePaths.push(fullPath);
+        }
+      });
+
+      if (!spinePaths.length) {
+        for (const [_, fullPath] of manifestMap.entries()) {
+          if (/\.(x?html|htm)$/i.test(fullPath) && zip.file(fullPath)) {
+            spinePaths.push(fullPath);
+          }
+        }
+      }
+
+      if (!spinePaths.length) {
+        throw new Error('EPUB অধ্যায় পাওয়া যায়নি');
+      }
+
+      epubChapters = spinePaths;
+      epubChapterIndex = 0;
+
+      openFsOverlay(title);
+      fsViewport.classList.add('doc-scroll-mode');
+      pdfPageBox.style.display = 'none';
+      $('sideFabWrap').style.display = 'none';
+      $('fsBottomHud').style.display = 'none';
+      $('fsFitToggleBtn').style.display = 'none';
+      $('fsSoundBtn').style.display = 'none';
+      $('fsSandboxFrame').style.display = 'none';
+      $('fsDocBox').style.display = 'block';
+      $('fsEditDocBtn').style.display = 'none';
+      $('fsBijoyFixBtn').style.display = 'none';
+
+      await renderEpubChapter(zip, 0, title);
+    }
+
+    async function renderEpubChapter(zip, index, bookTitle) {
+      if (!epubChapters.length) return;
+      epubChapterIndex = Math.max(0, Math.min(epubChapters.length - 1, index));
+      const chapterPath = epubChapters[epubChapterIndex];
+      const chapterEntry = zip.file(chapterPath);
+      if (!chapterEntry) return;
+
+      const rawHtml = await chapterEntry.async('string');
+      const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+
+      const imgs = Array.from(doc.querySelectorAll('img'));
+      for (const img of imgs) {
+        const src = img.getAttribute('src');
+        const resolved = resolveZipPath(chapterPath, src);
+        const imgZipEntry = resolved ? zip.file(resolved) : null;
+        if (imgZipEntry) {
+          const b64 = await imgZipEntry.async('base64');
+          img.setAttribute('src', `data:${getMimeFromPath(resolved)};base64,${b64}`);
+        } else {
+          img.remove();
+        }
+      }
+
+      const safeBody = sanitizeHtml(doc.body ? doc.body.innerHTML : rawHtml);
+      $('fsDocBox').innerHTML = `
+        <div id="epubReaderBox" style="display:block;">
+          <div class="epub-nav-bar">
+            <button class="btn btn-sm" id="epubPrevChapBtn" type="button" ${epubChapterIndex === 0 ? 'disabled' : ''}>◀ আগের অধ্যায়</button>
+            <span style="font-size:12px; color:var(--text-muted); font-weight:600;">
+              অধ্যায় ${epubChapterIndex + 1} / ${epubChapters.length}
+            </span>
+            <button class="btn btn-sm" id="epubNextChapBtn" type="button" ${epubChapterIndex >= epubChapters.length - 1 ? 'disabled' : ''}>পরের অধ্যায় ▶</button>
+          </div>
+          <div id="epubReaderBody">${safeBody || '<p>(এই অধ্যায়ে কোনো লেখা নেই)</p>'}</div>
+        </div>`;
+
+      const prevBtn = $('epubPrevChapBtn');
+      const nextBtn = $('epubNextChapBtn');
+      if (prevBtn) prevBtn.addEventListener('click', () => renderEpubChapter(zip, epubChapterIndex - 1, bookTitle));
+      if (nextBtn) nextBtn.addEventListener('click', () => renderEpubChapter(zip, epubChapterIndex + 1, bookTitle));
+    }
 
   </script>
 </body>
