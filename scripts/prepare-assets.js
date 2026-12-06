@@ -32,13 +32,23 @@ function prepareWebAssets() {
     copyFile('app-icon.png', 'www/app-icon.png');
   }
 
+  const jszipCandidates = [
+    'node_modules/jszip/dist/jszip.min.js',
+    'node_modules/mammoth/node_modules/jszip/dist/jszip.min.js'
+  ];
+  const jszipSrc = jszipCandidates.find(p => fs.existsSync(p));
+  if (!jszipSrc) {
+    throw new Error('Missing required offline JSZip library in node_modules');
+  }
+
   const libs = [
     ['node_modules/pdfjs-dist/build/pdf.min.js', 'www/vendor/pdf.min.js'],
     ['node_modules/pdfjs-dist/build/pdf.worker.min.js', 'www/vendor/pdf.worker.min.js'],
     ['node_modules/mammoth/mammoth.browser.min.js', 'www/vendor/mammoth.browser.min.js'],
     ['node_modules/pdf-lib/dist/pdf-lib.min.js', 'www/vendor/pdf-lib.min.js'],
     ['node_modules/jspdf/dist/jspdf.umd.min.js', 'www/vendor/jspdf.umd.min.js'],
-    ['node_modules/html2canvas/dist/html2canvas.min.js', 'www/vendor/html2canvas.min.js']
+    ['node_modules/html2canvas/dist/html2canvas.min.js', 'www/vendor/html2canvas.min.js'],
+    [jszipSrc, 'www/vendor/jszip.min.js']
   ];
 
   for (const [src, dest] of libs) {
@@ -212,6 +222,7 @@ public class NativeStorageBridge {
         if (mimeType != null) {
             String m = mimeType.toLowerCase(Locale.ROOT);
             if (m.contains("pdf")) return "pdf";
+            if (m.contains("epub+zip") || m.contains("epub")) return "epub";
             if (m.contains("wordprocessingml")) return "docx";
             if (m.contains("msword")) return "doc";
             if (m.contains("rtf")) return "rtf";
@@ -506,6 +517,7 @@ public class NativeStorageBridge {
 
     private boolean isSupportedDoc(String lowerName) {
         return lowerName.endsWith(".pdf")
+            || lowerName.endsWith(".epub")
             || lowerName.endsWith(".docx")
             || lowerName.endsWith(".doc")
             || lowerName.endsWith(".txt")
@@ -574,6 +586,7 @@ public class NativeStorageBridge {
             Uri uri = MediaStore.Files.getContentUri("external");
             String[] projection = new String[]{ MediaStore.Files.FileColumns.DATA };
             String selection = MediaStore.Files.FileColumns.DATA + " LIKE '%.pdf' OR "
+                    + MediaStore.Files.FileColumns.DATA + " LIKE '%.epub' OR "
                     + MediaStore.Files.FileColumns.DATA + " LIKE '%.docx' OR "
                     + MediaStore.Files.FileColumns.DATA + " LIKE '%.doc' OR "
                     + MediaStore.Files.FileColumns.DATA + " LIKE '%.txt' OR "
@@ -1055,6 +1068,17 @@ public class MainActivity extends BridgeActivity {
                 <data android:mimeType="application/pdf" />
             </intent-filter>
 
+            <!-- Open With: EPUB E-Books from WhatsApp, Telegram, Gmail, File Managers -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/epub+zip" />
+                <data android:mimeType="application/epub" />
+            </intent-filter>
+
             <!-- Open With: DOCX, RTF, TXT, HTML Documents -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -1069,13 +1093,15 @@ public class MainActivity extends BridgeActivity {
                 <data android:mimeType="text/html" />
             </intent-filter>
 
-            <!-- Fallback for file managers sending generic MIME type for .pdf -->
+            <!-- Fallback for file managers sending generic MIME type for .pdf or .epub -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.pdf" />
                 <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.PDF" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.epub" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.EPUB" />
             </intent-filter>`;
 
   if (!manifest.includes('android.intent.action.VIEW')) {
@@ -1144,8 +1170,8 @@ public class MainActivity extends BridgeActivity {
   // 5. Bump versionCode=33, versionName="3.2.1" & Env Signing
   const gradlePath = 'android/app/build.gradle';
   let gradle = fs.readFileSync(gradlePath, 'utf8');
-  gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 34');
-  gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "3.2.2"');
+  gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 35');
+  gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "3.3.0"');
 
   if (!gradle.includes('System.getenv("KEYSTORE_PASS")')) {
     gradle = gradle.replace(
@@ -1172,7 +1198,7 @@ public class MainActivity extends BridgeActivity {
     gradle = gradle.replace('buildTypes {', signingBlock);
   }
   fs.writeFileSync(gradlePath, gradle, 'utf8');
-  console.log('Patched Android v3.2.2 with Open With (ACTION_VIEW), Print-to-PDF, custom splash & env signing!');
+  console.log('Patched Android v3.3.0 with Open With (ACTION_VIEW), Print-to-PDF, custom splash & env signing!');
 }
 
 if (process.argv.includes('--patch-android')) {
