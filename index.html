@@ -384,7 +384,7 @@
     .page-badge { font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 
     /* Modals */
-    .modal-backdrop { position: fixed; inset: 0; z-index: 320; background: rgba(3, 6, 15, 0.72); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 970; background: rgba(3, 6, 15, 0.72); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal-card { width: 100%; max-width: 390px; background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 22px; padding: 18px; color: #f8fafc; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); }
     .modal-card h3 { margin: 0 0 8px; font-size: 15.5px; }
@@ -733,7 +733,7 @@
               <svg class="ic ic-sm" style="fill:rgba(251,191,36,0.22);" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
             </span>
           </div>
-          <small id="brandSubtitle" data-i18n="subtitle">১০০% অফলাইন ও নিরাপদ • v3.2.2</small>
+          <small id="brandSubtitle" data-i18n="subtitle">১০০% অফলাইন ও নিরাপদ • v3.3.0</small>
         </div>
       </div>
       <div style="display:flex; gap:7px; align-items:center;">
@@ -1244,7 +1244,7 @@
     // ==================== v3.2 CENTRALIZED BANGLA & ENGLISH LOCALIZATION (BN / EN) ====================
     const I18N = {
       bn: {
-        subtitle: '১০০% অফলাইন ও নিরাপদ • v3.2.2',
+        subtitle: '১০০% অফলাইন ও নিরাপদ • v3.3.0',
         owner_sub: 'AetherX PDF Reader • Official Owner',
         splash_sub: '১০০% অফলাইন • গ্লাস ইঞ্জিন প্রস্তুত হচ্ছে...',
         loading: 'লোড হচ্ছে...', opening_pdf: 'PDF প্রস্তুত হচ্ছে...', exporting_pdf: 'PDF তৈরি হচ্ছে...',
@@ -1298,7 +1298,7 @@
         docx_saved: 'আসল DOCX ফাইল তৈরি হয়েছে!'
       },
       en: {
-        subtitle: '100% Offline & Secure • v3.2.2',
+        subtitle: '100% Offline & Secure • v3.3.0',
         owner_sub: 'AetherX PDF Reader • Official Owner',
         splash_sub: '100% Offline • Starting Glass Engine...',
         loading: 'Loading...', opening_pdf: 'Opening PDF...', exporting_pdf: 'Generating PDF...',
@@ -2020,20 +2020,30 @@
           const docId = computeDocId({ path, name, size: info.size || size, modified: info.modified || modified, headHash: info.headHash });
           const metaObj = { path, name, size: info.size || size, modified: info.modified || modified };
 
-          // Fast path for <= 35MB via Capacitor local stream (instant load!), with seamless Byte-Range fallback for huge PDFs (50-500MB+) & special filenames!
+          // Fast path for <= 35MB via Capacitor local stream or native small-doc reader (instant load + full password/encryption support!), with seamless Byte-Range fallback for huge PDFs (50-500MB+)
           let opened = false;
-          if (!fileObj.fromIntent && info.length <= 35 * 1024 * 1024 && window.Capacitor && typeof window.Capacitor.convertFileSrc === 'function') {
-            try {
-              const resp = await fetch(window.Capacitor.convertFileSrc(path));
-              if (resp.ok) {
-                const buf = await resp.arrayBuffer();
-                if (buf && buf.byteLength > 0) {
-                  window.GlassNative.closePdfSession(info.sessionId);
-                  activeNativePdfSession = null;
-                  opened = await openPdfFromSource({ data: new Uint8Array(buf) }, name, docId, metaObj, null, true);
+          if (!fileObj.fromIntent && info.length <= 35 * 1024 * 1024) {
+            let pdfBytes = null;
+            if (window.Capacitor && typeof window.Capacitor.convertFileSrc === 'function') {
+              try {
+                const resp = await fetch(window.Capacitor.convertFileSrc(path));
+                if (resp.ok) {
+                  const buf = await resp.arrayBuffer();
+                  if (buf && buf.byteLength > 0) pdfBytes = new Uint8Array(buf);
                 }
-              }
-            } catch (e) { opened = false; }
+              } catch (e) { pdfBytes = null; }
+            }
+            if ((!pdfBytes || !pdfBytes.length) && typeof window.GlassNative.readSmallDocBase64 === 'function') {
+              try {
+                const b64 = window.GlassNative.readSmallDocBase64(path);
+                if (b64 && b64.length > 0) pdfBytes = base64ToUint8Array(b64);
+              } catch (e) { pdfBytes = null; }
+            }
+            if (pdfBytes && pdfBytes.length > 0) {
+              try { window.GlassNative.closePdfSession(info.sessionId); } catch (e) {}
+              activeNativePdfSession = null;
+              opened = await openPdfFromSource({ data: pdfBytes }, name, docId, metaObj, null, true);
+            }
           }
 
           if (!opened) {
@@ -2219,10 +2229,18 @@
       }
 
       loadingTask.onPassword = async (updatePassword, reason) => {
-        const msg = reason === 2 ? 'ভুল পাসওয়ার্ড! অনুগ্রহ করে সঠিক পাসওয়ার্ড দিন।' : 'এই PDF ফাইলটি পাসওয়ার্ড-সুরক্ষিত। খুলতে পাসওয়ার্ড দিন:';
+        hideAxLoader();
+        const msg = reason === 2
+          ? 'ভুল পাসওয়ার্ড! অনুগ্রহ করে সঠিক পাসওয়ার্ড দিন।'
+          : 'এই PDF ফাইলটি পাসওয়ার্ড-সুরক্ষিত (যেমন: ব্যাংক স্টেটমেন্ট বা প্রশ্নব্যাংক)। খুলতে পাসওয়ার্ড দিন:';
         const pw = await promptPdfPassword(msg);
-        if (pw === null) { hideAxLoader(); loadingTask.destroy(); showToast('পাসওয়ার্ড দেওয়া বাতিল হয়েছে'); }
-        else updatePassword(pw);
+        if (pw === null) {
+          loadingTask.destroy();
+          showToast('পাসওয়ার্ড দেওয়া বাতিল হয়েছে');
+        } else {
+          showAxLoader(name, t('opening_pdf'));
+          updatePassword(pw);
+        }
       };
 
       try {
